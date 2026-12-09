@@ -6,45 +6,38 @@ export const started = process.env.STARTED || "2022-12"
 
 const themes = {
   dark: {
-    bg: "#202020",
-    line: "#303030",
-    card: "#2b2b2b",
-    text: "#ffffff",
-    text2: "rgba(255, 255, 255, .786)",
-    text3: "rgba(255, 255, 255, .544)",
-    accent: "#60cdff",
-    good: "#6ccb5f",
-    tick: "rgba(255, 255, 255, .45)",
+    text: "#f0f6fc",
+    muted: "#9198a1",
+    line: "#3d444d",
+    subtle: "#151b23",
+    accent: "#4493f8",
+    good: "#3fb950",
   },
   light: {
-    bg: "#fbfbfb",
-    line: "#e5e5e5",
-    card: "#f3f3f3",
-    text: "rgba(0, 0, 0, .896)",
-    text2: "rgba(0, 0, 0, .606)",
-    text3: "rgba(0, 0, 0, .446)",
-    accent: "#005fb8",
-    good: "#0f7b0f",
-    tick: "rgba(0, 0, 0, .4)",
+    text: "#1f2328",
+    muted: "#59636e",
+    line: "#d1d9e0",
+    subtle: "#f6f8fa",
+    accent: "#0969da",
+    good: "#1a7f37",
   },
 }
 
 export const theme = (req) => themes[new URL(req.url).searchParams.get("theme")] || themes.dark
 
-const font = `"Segoe UI Variable Display", "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif`
+const font = `-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif`
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])
 
 export const textWidth = (s, size) => String(s).length * size * 0.5
 
-export function icon(name, x, y, fill, size = 20) {
-  return `<path transform="translate(${x} ${y}) scale(${size / 20})" fill="${fill}" d="${icons[name]}"/>`
+export function icon(name, x, y, fill) {
+  return `<path transform="translate(${x} ${y})" fill="${fill}" d="${icons[name]}"/>`
 }
 
-export function card(w, h, t, body, style = "") {
+export function image(w, h, t, body, style = "") {
   const out = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family='${font}'>
 <style>${style}</style>
-<rect x=".5" y=".5" width="${w - 1}" height="${h - 1}" rx="12" fill="${t.bg}" stroke="${t.line}"/>
 ${body}
 </svg>`
   return new Response(out, {

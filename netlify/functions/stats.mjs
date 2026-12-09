@@ -1,37 +1,51 @@
-import { theme, card, icon, esc, short, textWidth } from "../lib/look.mjs"
+import { theme, image, icon, esc, short, textWidth } from "../lib/look.mjs"
 import { github } from "../lib/github.mjs"
 import { peek } from "../lib/store.mjs"
 
 export const config = { path: "/stats.svg" }
 
-function languages(t, list) {
-  if (!list?.length) return `<text x="24" y="178" font-size="13" fill="${t.text3}">no public code yet</text>`
-  const total = list.reduce((n, l) => n + l.size, 0)
-  const top = list.slice(0, 5)
-  const rest = total - top.reduce((n, l) => n + l.size, 0)
-  const parts = rest > 0 ? [...top, { name: "other", color: t.text3, size: rest }] : top
+function counts(t, items) {
+  let x = 0
+  return items
+    .map(([name, value, label]) => {
+      const number = short(value)
+      const out = `${icon(name, x, 7, t.muted)}
+<text x="${x + 22}" y="20" font-size="14" fill="${t.muted}"><tspan fill="${t.text}" font-weight="600">${number}</tspan> ${label}</text>`
+      x += 22 + textWidth(number, 15) + textWidth(` ${label}`, 14) + 28
+      return out
+    })
+    .join("\n")
+}
 
-  let x = 24
+function languages(t, list) {
+  if (!list?.length) return `<text x="0" y="56" font-size="12" fill="${t.muted}">no public code yet</text>`
+  const total = list.reduce((n, l) => n + l.size, 0)
+  const top = list.slice(0, 6)
+  const rest = total - top.reduce((n, l) => n + l.size, 0)
+  const parts = rest > 0 ? [...top, { name: "Other", color: t.line, size: rest }] : top
+
+  let x = 0
   const bar = parts
     .map((l, i) => {
-      const w = (l.size / total) * 792
-      const seg = `<rect x="${x.toFixed(1)}" y="160" width="${Math.max(1, w - (i < parts.length - 1 ? 2 : 0)).toFixed(1)}" height="8" fill="${l.color}"/>`
+      const w = (l.size / total) * 840
+      const seg = `<rect x="${x.toFixed(1)}" y="40" width="${Math.max(1, w - (i < parts.length - 1 ? 2 : 0)).toFixed(1)}" height="8" fill="${l.color}"/>`
       x += w
       return seg
     })
     .join("")
 
-  let lx = 24
-  const legend = top
+  let lx = 0
+  const legend = parts
     .map((l) => {
-      const label = `${l.name} ${Math.max(1, Math.round((l.size / total) * 100))}%`
-      const out = `<circle cx="${lx + 4}" cy="195" r="4" fill="${l.color}"/><text x="${lx + 14}" y="199.5" font-size="12" fill="${t.text2}">${esc(label)}</text>`
-      lx += textWidth(label, 12) + 34
+      const pct = `${((l.size / total) * 100).toFixed(1)}%`
+      const out = `<circle cx="${lx + 4}" cy="74" r="4" fill="${l.color}"/>
+<text x="${lx + 14}" y="78" font-size="12" fill="${t.muted}"><tspan fill="${t.text}" font-weight="600">${esc(l.name)}</tspan> ${pct}</text>`
+      lx += 14 + textWidth(l.name, 13) + textWidth(` ${pct}`, 12) + 18
       return out
     })
-    .join("")
+    .join("\n")
 
-  return `<clipPath id="bar"><rect x="24" y="160" width="792" height="8" rx="4"/></clipPath>
+  return `<clipPath id="bar"><rect y="40" width="840" height="8" rx="4"/></clipPath>
 <g clip-path="url(#bar)">${bar}</g>
 ${legend}`
 }
@@ -39,31 +53,11 @@ ${legend}`
 export default async (req) => {
   const t = theme(req)
   const [gh, views] = await Promise.all([github(), peek("views")])
-  const tiles = [
-    ["chart", "contributions", gh?.contributions],
-    ["fire", "day streak", gh?.streak],
-    ["star", "stars", gh?.stars],
-    ["book", "repos", gh?.repos],
-    ["eye", "profile views", views],
-  ]
-  const w = (792 - 4 * 10) / 5
-  const row = tiles
-    .map(([name, label, value], i) => {
-      const x = 24 + i * (w + 10)
-      return `<rect x="${x}" y="58" width="${w}" height="80" rx="6" fill="${t.card}" stroke="${t.line}"/>
-${icon(name, x + 14, 72, t.text2, 16)}
-<text x="${x + 37}" y="84.5" font-size="12" fill="${t.text2}">${label}</text>
-<text x="${x + 14}" y="122" font-size="26" font-weight="600" fill="${t.text}">${short(value)}</text>`
-    })
-    .join("\n")
+  const items = [
+    ["flame", gh?.streak, "day streak"],
+    ["star", gh?.stars, gh?.stars === 1 ? "star" : "stars"],
+    ["eye", views, views === 1 ? "profile view" : "profile views"],
+  ].filter(([, value]) => value != null)
 
-  return card(
-    840,
-    222,
-    t,
-    `<text x="24" y="40" font-size="16" font-weight="600" fill="${t.text}">on github</text>
-<text x="816" y="40" text-anchor="end" font-size="13" fill="${t.text3}">last 12 months</text>
-${row}
-${languages(t, gh?.languages)}`,
-  )
+  return image(840, 90, t, `${counts(t, items)}\n${languages(t, gh?.languages)}`)
 }
