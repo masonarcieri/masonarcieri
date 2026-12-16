@@ -1,6 +1,6 @@
 # mason arcieri
 
-15 y/o visual architect
+learning kernel / low level system programming.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://masonarcieri.netlify.app/now.svg?theme=light">
