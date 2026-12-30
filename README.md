@@ -1,6 +1,6 @@
 # mason arcieri
 
-learning kernel / low level system programming.
+learning visual systems; creativity is easier to show than most believe.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="https://masonarcieri.netlify.app/now.svg?theme=light">
@@ -11,7 +11,7 @@ learning kernel / low level system programming.
 
 - TouchDesigner and visuals
 - Windows apps and tools
-- kernel development (kinda)
+- kernel development (kinda, annoying)
 
 ## on github
 
@@ -20,4 +20,4 @@ learning kernel / low level system programming.
   <img alt="streak, stars, profile views and languages" src="https://masonarcieri.netlify.app/stats.svg" width="100%">
 </picture>
 
-<sub>discord @geekedhippo · codeclarity123@gmail.com</sub>
+<sub>codeclarity123@gmail.com</sub>
